@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Liquid Glass Kit</title>
+<meta name="claude:search" content="A demo page for a free website design kit. Near-black page with frosted liquid glass panels, glowing line waves and one bold color. Scroll through the parts, pick a color to see the whole page change, and copy the lines to use it on a site of your own.">
+<meta name="description" content="A website look you can reuse: near-black, liquid glass, one bold color. Two files, no build step.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06070a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2306070a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23e60000'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,600;1,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="glass.css">
+<script src="glass.js" defer></script>
+<style>
+  /* Only for this demo page */
+  .shape stop:first-child{stop-color:var(--g-hot)}
+  .shape stop:last-child{stop-color:var(--g-deep)}
+  .spot{background:radial-gradient(80% 90% at 20% 0%,color-mix(in srgb,var(--g-brand) 60%,transparent),transparent 70%),radial-gradient(70% 70% at 90% 100%,color-mix(in srgb,var(--g-hot) 30%,transparent),transparent 70%),#111318}
+  .color{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+  .color>*{padding:clamp(22px,3vw,40px)}
+  .color h3{margin-bottom:20px}
+  .sw{display:flex;align-items:center;gap:10px;padding:0 18px 0 8px}
+  .sw i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--b),var(--a) 60%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+  .own{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+  .own input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+  .own:focus-within{outline:2px solid var(--g-hot);outline-offset:3px}
+  pre{margin:0 0 20px;padding:18px 20px;border-radius:16px;overflow-x:auto;background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);font:500 14px/1.7 ui-monospace,Consolas,monospace;color:rgba(245,246,248,.92)}
+  .words>*{font:600 clamp(20px,2vw,28px)/1 var(--g-head);letter-spacing:-.025em;color:rgba(245,246,248,.72)}
+  .mini{width:100%;display:grid;gap:10px;justify-items:center}
+  .mini .g-glass{border-radius:18px}
+  .mini .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(100%,320px);padding:7px 7px 7px 16px;border-radius:999px;font:800 italic 15px/1 var(--g-head)}
+  .mini .bar span:last-child{width:58px;height:26px;border-radius:99px;background:var(--g-brand)}
+  .mini .pop{width:min(82%,230px);padding:16px;display:grid;gap:8px}
+  .mini .pop u{height:9px;border-radius:9px;background:rgba(255,255,255,.3)}
+  .mini .pop u:nth-child(2){width:70%;background:rgba(255,255,255,.16)}
+  .mini .pop u:last-child{width:46%;height:22px;margin-top:4px;background:var(--g-brand)}
+  .mini .name{font:italic 800 clamp(26px,3.4vw,54px)/1 var(--g-head);letter-spacing:-.045em;background:linear-gradient(95deg,var(--g-hot),var(--g-brand) 62%,rgba(255,255,255,.14) 62%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.1em}
+  .mini .load{padding:20px 30px;font:800 italic 20px/1 var(--g-head)}
+  .mini .g-btn{height:44px}
+  .panel-note{margin-top:18px;color:var(--g-mute)}
+  @media (min-width:1001px){.mini{zoom:1.35}}
+  @media (max-width:900px){.color{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:560px){.mini .g-btn{height:36px;padding:0 14px;font-size:13px}.mini .load{padding:14px 18px;font-size:16px}.mini .bar{padding-left:12px;font-size:12px}.mini .bar span:last-child{width:34px;height:20px}}
+</style>
+</head>
+<body class="g">
+<div class="g-loader" aria-hidden="true"><div class="g-loader__card g-glass">Liquid Glass</div></div>
+
+<header class="g-nav g-glass">
+  <a class="g-nav__logo" href="#top">Liquid Glass</a>
+  <nav class="g-nav__links" aria-label="Main">
+    <a href="#color">Color</a><a href="#photos">Photos</a><a href="#parts">Parts</a><a href="#start">How to use it</a>
+  </nav>
+  <div class="g-nav__end">
+    <button class="g-btn g-btn--brand g-btn--sm g-nav__cta" type="button" data-g-open="#pick" data-g-magnet>Pick a color</button>
+    <button class="g-icon g-nav__menu" type="button" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
+  </div>
+</header>
+<div class="g-sheet g-glass" hidden>
+  <a href="#color">Color</a><a href="#photos">Photos</a><a href="#parts">Parts</a><a href="#start">How to use it</a>
+  <button class="g-btn g-btn--brand" type="button" data-g-open="#pick">Pick a color</button>
+</div>
+
+<main id="top">
+  <!-- Top: stays put while its steps drop in one at a time -->
+  <section class="g-show" data-g-show>
+    <div class="g-show__pin">
+      <canvas class="g-wave" data-g-wave aria-hidden="true"></canvas>
+      <h1 class="g-name"><span class="g-name__t">Liquid Glass</span></h1>
+      <div class="g-show__steps">
+        <article class="g-step" data-in="drop">
+          <div class="g-step__pic"><svg class="shape" viewBox="0 0 520 400" aria-hidden="true">
+            <defs><linearGradient id="a1" x1="0" y1="0" x2="1" y2="1"><stop/><stop offset="1"/></linearGradient><linearGradient id="a2" x1="0" y1="0" x2="1" y2="1"><stop style="stop-color:#fff;stop-opacity:.55"/><stop offset="1" style="stop-color:#fff;stop-opacity:.06"/></linearGradient></defs>
+            <path d="M260 205 470 290a10 10 0 0 1 0 18L268 391a20 20 0 0 1-16 0L50 308a10 10 0 0 1 0-18z" fill="url(#a1)"/>
+            <path d="M260 110 470 195a10 10 0 0 1 0 18L268 296a20 20 0 0 1-16 0L50 213a10 10 0 0 1 0-18z" fill="url(#a2)" stroke="#fff" stroke-opacity=".5"/>
+            <path d="M260 15 470 100a10 10 0 0 1 0 18L268 201a20 20 0 0 1-16 0L50 118a10 10 0 0 1 0-18z" fill="url(#a2)" stroke="#fff" stroke-opacity=".75"/>
+          </svg></div>
+          <div class="g-step__text"><h2>Glass on everything</h2><p>The bar, the cards, the menus and the pop-ups. Not only the top of the page.</p></div>
+        </article>
+        <article class="g-step" data-in="spin">
+          <div class="g-step__pic"><svg class="shape" viewBox="0 0 520 400" aria-hidden="true">
+            <defs><radialGradient id="b1" cx=".36" cy=".28" r=".8"><stop/><stop offset="1"/></radialGradient><radialGradient id="b2" cx=".5" cy=".5" r=".5"><stop style="stop-color:#fff;stop-opacity:.9"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></radialGradient></defs>
+            <circle cx="260" cy="200" r="180" fill="url(#b1)"/><circle cx="260" cy="200" r="179" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+            <ellipse cx="195" cy="105" rx="82" ry="46" fill="url(#b2)" transform="rotate(-32 195 105)"/>
+          </svg></div>
+          <div class="g-step__text"><h2>One bold color</h2><p>Change one line and the buttons, the glow and the waves all follow.</p></div>
+        </article>
+        <article class="g-step" data-in="slide">
+          <div class="g-step__pic"><svg class="shape" viewBox="0 0 520 400" aria-hidden="true">
+            <defs><linearGradient id="c1" x1="0" y1="0" x2="1" y2="1"><stop/><stop offset="1"/></linearGradient></defs>
+            <g fill="none" stroke-linecap="round"><path d="M20 130h110M0 200h90M40 270h80" stroke="#fff" stroke-opacity=".28" stroke-width="10"/>
+            <circle cx="320" cy="200" r="138" stroke="url(#c1)" stroke-width="72"/><path d="M212 118a138 138 0 0 1 152-48" stroke="#fff" stroke-opacity=".75" stroke-width="12"/></g>
+          </svg></div>
+          <div class="g-step__text"><h2>Motion that lands softly</h2><p>Each thing comes in its own way. One scroll or swipe is one step.</p></div>
+        </article>
+        <article class="g-step" data-in="flip">
+          <div class="g-step__pic"><svg class="shape" viewBox="0 0 520 400" aria-hidden="true">
+            <defs><linearGradient id="d1" x1="0" y1="0" x2="1" y2="1"><stop/><stop offset="1"/></linearGradient><linearGradient id="d2" x1="0" y1="0" x2="0" y2="1"><stop style="stop-color:#5a5d68"/><stop offset="1" style="stop-color:#23252c"/></linearGradient></defs>
+            <rect x="60" y="40" width="380" height="250" rx="18" fill="url(#d2)"/><rect x="72" y="52" width="356" height="226" rx="9" fill="url(#d1)"/>
+            <path d="M15 290h470l-22 32a18 18 0 0 1-15 8H52a18 18 0 0 1-15-8z" fill="url(#d2)"/>
+            <rect x="96" y="74" width="190" height="20" rx="10" fill="#fff" opacity=".85"/><rect x="96" y="108" width="130" height="12" rx="6" fill="#fff" opacity=".45"/><rect x="96" y="222" width="86" height="30" rx="15" fill="#fff" opacity=".9"/>
+            <rect x="372" y="128" width="128" height="250" rx="24" fill="#0b0c10" stroke="#767a86" stroke-width="4"/><rect x="382" y="138" width="108" height="230" rx="16" fill="url(#d1)"/>
+            <rect x="396" y="164" width="78" height="14" rx="7" fill="#fff" opacity=".85"/><rect x="396" y="190" width="52" height="9" rx="4.500" fill="#fff" opacity=".45"/><rect x="396" y="324" width="80" height="26" rx="13" fill="#fff" opacity=".9"/>
+          </svg></div>
+          <div class="g-step__text"><h2>Phone and laptop</h2><p>Fills the whole screen on both, with nothing cut off.</p></div>
+        </article>
+      </div>
+      <div class="g-facts"><p class="g-fact g-glass"><b>Two files</b>No build step, no libraries</p><p class="g-fact g-glass"><b>Any website</b>Plain HTML, Shopify, WordPress</p></div>
+      <div class="g-show__btns"><a class="g-btn g-btn--brand" href="#start" data-g-magnet>Use this look</a><a class="g-btn g-glass" href="#parts" data-g-magnet>See the parts</a></div>
+    </div>
+  </section>
+
+  <div class="g-marquee" data-g-marquee><div class="g-marquee__track words"><span>Floating bar</span><span>Glass cards</span><span>Line waves</span><span>Pop-ups</span><span>Photo tiles</span><span>Loading card</span><span>Big footer name</span><span>Prints white</span></div></div>
+
+  <section class="g-section" id="color">
+    <div class="g-wrap">
+      <div class="g-head"><div><p class="g-kicker" data-g-in>Color</p><h2 data-g-split>Pick one color. Use it boldly.</h2></div></div>
+      <div class="color">
+        <div class="g-glass g-lit" data-g-in><h3>Try one</h3><div class="g-pills" data-swatches></div><p class="panel-note">The whole page changes, waves too.</p></div>
+        <div class="g-glass g-lit" data-g-in><h3>Your three lines</h3><pre><code data-code></code></pre><button class="g-btn g-btn--brand g-btn--sm" type="button" data-copy>Copy these lines</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="g-section g-section--tight" id="photos">
+    <div class="g-wrap">
+      <div class="g-head"><div><p class="g-kicker" data-g-in>Photos</p><h2 data-g-split>Your real photos go here.</h2></div><p class="g-mute" style="max-width:36ch" data-g-in>These spots are empty on purpose. Use photos you took, not stock pictures.</p></div>
+      <div class="g-tiles">
+        <div class="g-tile g-tile--big" data-g-in><div class="spot"></div><p class="g-tile__label g-glass"><b>Your best photo</b>The one people remember</p></div>
+        <div class="g-tile g-tile--wide" data-g-in><div class="spot"></div><p class="g-tile__label g-glass"><b>A wide one</b>Outside, in real light</p></div>
+        <div class="g-tile" data-g-in><div class="spot"></div><p class="g-tile__label g-glass"><b>Your work</b></p></div>
+        <div class="g-tile" data-g-in><div class="spot"></div><p class="g-tile__label g-glass"><b>Your people</b></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two cards at a time -->
+  <section class="g-show g-show--pairs" id="parts" data-g-show>
+    <div class="g-show__pin"><div class="g-wrap">
+      <div class="g-head"><div><p class="g-kicker">Parts</p><h2>Six parts, ready to use.</h2></div><p class="g-mute">Copy any of them from this page. They all work on their own.</p></div>
+      <div class="g-show__steps">
+        <div class="g-step">
+          <article class="g-card g-glass g-lit"><div class="g-card__stage"><div class="mini"><div class="bar g-glass"><span>Your logo</span><span></span></div></div></div><h3>Floating bar</h3><p>Rounded glass with a gap above it. Turns into a menu on phones.</p></article>
+          <article class="g-card g-glass g-lit"><div class="g-card__stage"><div class="mini"><span class="g-btn g-btn--brand">Buy now</span><span class="g-btn g-glass">Ask first</span></div></div><h3>Buttons</h3><p>The main one is solid and glows. The second one is glass.</p></article>
+        </div>
+        <div class="g-step">
+          <article class="g-card g-glass g-lit"><div class="g-card__stage"><div class="mini"><div class="pop g-glass"><u></u><u></u><u></u></div></div></div><h3>Pop-up</h3><p>Opens in the middle of the screen, on phones too.</p></article>
+          <article class="g-card g-glass g-lit"><div class="g-card__stage"><div class="mini"><p class="g-fact g-glass"><b>Fits 2020 and up</b>Says what it's for before the click</p></div></div><h3>Small facts</h3><p>Short notes that show on every screen size.</p></article>
+        </div>
+        <div class="g-step">
+          <article class="g-card g-glass g-lit"><div class="g-card__stage"><div class="mini"><div class="load g-glass">Your logo</div></div></div><h3>Loading card</h3><p>Your logo on glass, gone in about a second.</p></article>
+          <article class="g-card g-glass g-lit"><div class="g-card__stage"><div class="mini"><span class="name">Your name</span></div></div><h3>Footer name</h3><p>Fills with your color as people reach the end.</p></article>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="g-section">
+    <div class="g-wrap"><h2 class="g-scrub" data-g-scrub>Black page. Clear glass. One bold color. Big clean words. Real photos. Things move, but never too much, and they never get in the way.</h2></div>
+  </section>
+
+  <section class="g-section g-section--tight" id="start">
+    <div class="g-wrap">
+      <div class="g-head"><div><p class="g-kicker" data-g-in>How to use it</p><h2 data-g-split>Three steps to your own site.</h2></div></div>
+      <ol class="g-line" data-g-line>
+        <li class="g-glass g-lit" data-g-in><span class="g-num" aria-hidden="true">1</span><h3>Copy two files</h3><p>Put glass.css and glass.js next to your page, or open starter.html and build from there.</p></li>
+        <li class="g-glass g-lit" data-g-in><span class="g-num" aria-hidden="true">2</span><h3>Set your color</h3><p>Change the first three lines in glass.css to your brand color.</p></li>
+        <li class="g-glass g-lit" data-g-in><span class="g-num" aria-hidden="true">3</span><h3>Add your photos and words</h3><p>Swap in your own pictures and keep the words short. STYLE-GUIDE.md has the rules.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="g-section g-cta">
+    <div class="g-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="g-wrap"><div class="g-panel g-glass" data-g-in>
+      <h2 data-g-split>See it in your color.</h2>
+      <p>Pick one and scroll back up. Nothing else needs to change.</p>
+      <button class="g-btn g-btn--brand" type="button" data-g-open="#pick" data-g-magnet>Pick a color</button>
+    </div></div>
+  </section>
+</main>
+
+<footer class="g-foot">
+  <div class="g-wrap">
+    <div class="g-mark" data-g-mark aria-hidden="true"><span>Liquid Glass</span></div>
+    <div class="g-foot__row"><p>Free to use and change. MIT license.</p><nav aria-label="Footer"><a href="starter.html">Starter page</a><a href="#top">Back to top</a></nav></div>
+  </div>
+</footer>
+
+<dialog class="g-dialog" id="pick" aria-labelledby="pick-t">
+  <form method="dialog"><button class="g-icon g-dialog__x" aria-label="Close">×</button></form>
+  <h2 id="pick-t">Pick your color</h2>
+  <p class="panel-note" style="margin-bottom:20px">Tap one to see it on the page behind this box.</p>
+  <div class="g-pills" data-swatches></div>
+</dialog>
+
+<script type="module">
+  // Demo only: change the color and show the lines to copy
+  const colors = [['Red', '#e60000', '#ff4a1c'], ['Violet', '#8b3fd9', '#c77dff'], ['Blue', '#1f5eff', '#5cc8ff'], ['Green', '#0a7d43', '#3ddc84'], ['Orange', '#c2410c', '#ff9a3d'], ['Pink', '#d6186f', '#ff6fb0']];
+  const root = document.documentElement, code = document.querySelector('[data-code]');
+  const parts = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const light = h => { const [r, g, b] = parts(h).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const use = (brand, hot) => {
+    const on = 1.05 / (light(brand) + .05) >= 4.5 ? '#ffffff' : '#06070a'; // text on the color stays readable
+    const lines = { '--g-brand': brand, '--g-hot': hot, '--g-on-brand': on };
+    for (const k in lines) root.style.setProperty(k, lines[k]);
+    code.textContent = Object.entries(lines).map(([k, v]) => `${k}: ${v};`).join('\n');
+    document.querySelectorAll('[data-swatches] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.brand === brand));
+    window.LiquidGlass?.recolor();
+  };
+  document.querySelectorAll('[data-swatches]').forEach(box => {
+    box.innerHTML = colors.map(([n, a, b]) => `<button class="g-pill sw" type="button" data-brand="${a}" data-hot="${b}" style="--a:${a};--b:${b}"><i></i>${n}</button>`).join('') + '<label class="g-pill own">Your own<input type="color" value="#e60000" aria-label="Your own color"></label>';
+    box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) use(b.dataset.brand, b.dataset.hot); });
+    box.querySelector('input').addEventListener('input', e => use(e.target.value, '#' + parts(e.target.value).map(v => Math.round(v + (255 - v) * .4).toString(16).padStart(2, '0')).join('')));
+  });
+  use(colors[0][1], colors[0][2]);
+  document.querySelector('[data-copy]').addEventListener('click', async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(code); b.textContent = 'Selected, now copy'; }
+    setTimeout(() => { b.textContent = 'Copy these lines'; }, 1800);
+  });
+</script>
+</body>
+</html>

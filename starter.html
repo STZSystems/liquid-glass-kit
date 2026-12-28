@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your business name</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06070a">
+<link rel="icon" href="data:,"><!-- your tab icon -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,600;1,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="glass.css">
+<style>:root{--g-brand:#e60000;--g-hot:#ff4a1c;--g-on-brand:#fff}</style><!-- your colors -->
+<script src="glass.js" defer></script>
+</head>
+<body class="g">
+
+<header class="g-nav g-glass">
+  <a class="g-nav__logo" href="#top">Your logo</a><!-- or <img src="logo.png" alt="Your business name"> -->
+  <nav class="g-nav__links" aria-label="Main"><a href="#work">Work</a><a href="#contact">Contact</a></nav>
+  <div class="g-nav__end">
+    <a class="g-btn g-btn--brand g-btn--sm g-nav__cta" href="#contact" data-g-magnet>Get a quote</a>
+    <button class="g-icon g-nav__menu" type="button" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
+  </div>
+</header>
+<div class="g-sheet g-glass" hidden><a href="#work">Work</a><a href="#contact">Contact</a></div>
+
+<main id="top">
+  <!-- Add more <article class="g-step"> blocks to make the top a show. data-in: drop, spin, slide or flip -->
+  <section class="g-show" data-g-show>
+    <div class="g-show__pin">
+      <canvas class="g-wave" data-g-wave aria-hidden="true"></canvas>
+      <h1 class="g-name"><span class="g-name__t">Your name</span></h1>
+      <div class="g-show__steps">
+        <article class="g-step" data-in="drop">
+          <div class="g-step__pic"><div class="g-glass" style="display:grid;place-items:center">Your photo</div></div><!-- swap the inner div for <img src="your-photo.png" alt="What it shows"> -->
+          <div class="g-step__text"><h2>What you do, in a few words</h2><p>One short line about who it's for.</p></div>
+        </article>
+      </div>
+      <div class="g-show__btns"><a class="g-btn g-btn--brand" href="#contact" data-g-magnet>Get a quote</a><a class="g-btn g-glass" href="#work" data-g-magnet>See our work</a></div>
+    </div>
+  </section>
+
+  <section class="g-section" id="work">
+    <div class="g-wrap">
+      <div class="g-head"><div><p class="g-kicker" data-g-in>Our work</p><h2 data-g-split>A short heading.</h2></div></div>
+      <div class="g-grid">
+        <article class="g-card g-glass g-lit" data-g-in><div class="g-card__stage"></div><h3>First thing</h3><p>One line about it.</p></article>
+        <article class="g-card g-glass g-lit" data-g-in><div class="g-card__stage"></div><h3>Second thing</h3><p>One line about it.</p></article>
+        <article class="g-card g-glass g-lit" data-g-in><div class="g-card__stage"></div><h3>Third thing</h3><p>One line about it.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="g-section g-cta" id="contact">
+    <div class="g-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="g-wrap"><div class="g-panel g-glass" data-g-in>
+      <h2 data-g-split>Ready to start?</h2>
+      <p>Say what happens next, in one line.</p>
+      <a class="g-btn g-btn--brand" href="mailto:you@example.com" data-g-magnet>Email us</a>
+    </div></div>
+  </section>
+</main>
+
+<footer class="g-foot"><div class="g-wrap">
+  <div class="g-mark" data-g-mark aria-hidden="true"><span>Your name</span></div>
+  <div class="g-foot__row"><p>© Your business name</p></div>
+</div></footer>
+</body>
+</html>
