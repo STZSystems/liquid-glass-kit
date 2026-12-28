@@ -55,9 +55,9 @@
     read.textContent = text;
     read.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
     el.textContent = '';
-    text.split(/\s+/).forEach((word, k) => {
+    text.split(/\s+/).forEach((word, k, all) => {
       const w = document.createElement('span');
-      w.className = 'w';
+      w.className = k === all.length - 1 ? 'w is-tone' : 'w';
       w.setAttribute('aria-hidden', 'true');
       for (const ch of word) {
         const s = document.createElement('span');
@@ -77,7 +77,7 @@
   /* ---------- Headings rise word by word: data-g-split ---------- */
   $$('[data-g-split]').forEach(h => {
     let i = 0;
-    [...h.childNodes].filter(n => n.nodeType === 3).forEach(n => {
+    [h, ...$$('.g-tone', h)].flatMap(el => [...el.childNodes]).filter(n => n.nodeType === 3 && n.data.trim()).forEach(n => {
       const frag = document.createDocumentFragment();
       n.textContent.split(/(\s+)/).filter(Boolean).forEach(word => {
         if (!word.trim()) return frag.append(' ');
@@ -116,6 +116,14 @@
     if (reduce) return;
     const track = m.querySelector('.g-marquee__track');
     [...track.children].forEach(n => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); track.append(c); });
+    // big words: a second, colored row runs exactly on top and only shows in the middle
+    if (m.matches('.g-marquee--words')) {
+      const lit = document.createElement('div');
+      lit.className = 'g-marquee__lit';
+      lit.setAttribute('aria-hidden', 'true');
+      lit.append(track.cloneNode(true));
+      m.append(lit);
+    }
     m.classList.add('is-moving');
   });
 
@@ -245,10 +253,11 @@
   }
 
   /* ---------- Everything that follows the scroll ---------- */
-  const lines = $$('[data-g-line]'), markNames = $$('[data-g-mark] span'), photos = $$('.g-tile > :first-child');
+  const lines = $$('[data-g-line]'), bar = document.querySelector('.g-progress'), markNames = $$('[data-g-mark] span'), photos = $$('.g-tile > :first-child');
   const fill = (el, v) => el.style.setProperty('--fill', (reduce ? 1 : clamp(v)).toFixed(3));
   const onScroll = () => {
     nav?.classList.toggle('is-scrolled', scrollY > 30);
+    bar?.style.setProperty('--fill', clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4));
     shows.forEach(s => s.place());
     scrubs.forEach(({ el, words }) => {
       const r = el.getBoundingClientRect(), n = reduce ? words.length : Math.round(clamp((innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.3)) * words.length);
@@ -300,52 +309,33 @@
     });
   }
 
-  /* ---------- Glowing line waves in your two colors: <canvas data-g-wave> ---------- */
+  /* ---------- Drawn parts: they only run while they are on screen ---------- */
   // Any CSS color works: paint one dot with it and read the dot back
-  const rgb = name => {
+  const rgb = (el, name) => {
     const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    c.fillStyle = getComputedStyle(root).getPropertyValue(name).trim();
+    c.fillStyle = getComputedStyle(el).getPropertyValue(name).trim();
     c.fillRect(0, 0, 1, 1);
     return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3);
   };
-  const waves = $$('canvas[data-g-wave]').map(cv => {
-    const ctx = cv.getContext('2d');
-    let w = 0, h = 0, n = 44, colors = [], inView = true, running = false;
-    const paint = () => {
-      const a = rgb('--g-brand'), b = rgb('--g-hot');
-      colors = Array.from({ length: n }, (_, i) => {
-        const f = i / (n - 1), mix = a.map((v, k) => Math.round(v + (b[k] - v) * f));
-        return `rgba(${mix},${(0.14 + 0.46 * Math.sin(Math.PI * f)).toFixed(3)})`;
-      });
-    };
+  const mix = (a, b, f) => a.map((v, k) => Math.round(v + (b[k] - v) * f));
+  const live = (cv, sharp, make) => {
+    const ctx = cv.getContext('2d'), part = make(ctx), step = cv.closest('.g-step');
+    let w = 0, h = 0, inView = true, running = false;
+    const paint = () => part.paint(['--g-brand', '--g-hot', '--g-second'].map(n => rgb(cv, n)), w);
     const size = () => {
-      const d = Math.min(devicePixelRatio || 1, 1.5);
+      const d = Math.min(devicePixelRatio || 1, sharp);
       w = cv.clientWidth;
       h = cv.clientHeight;
-      n = w < 700 ? 28 : 44; // fewer lines on phones, to stay smooth
       cv.width = Math.round(w * d);
       cv.height = Math.round(h * d);
       ctx.setTransform(d, 0, 0, d, 0, 0);
       paint();
     };
-    const draw = ms => {
-      const t = ms / 1000 * 0.35 + scrollY / innerHeight * 0.6;
-      ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < n; i++) {
-        const f = i / (n - 1);
-        ctx.strokeStyle = colors[i];
-        ctx.beginPath();
-        for (let x = 0; x <= w + 8; x += 8) {
-          const u = x / w, bell = Math.sin(Math.PI * Math.min(u, 1));
-          ctx.lineTo(x, h * 0.62 + (f - 0.5) * h * 0.55 * (0.25 + 0.75 * bell) * Math.cos(u * 3 + t * 0.6) + Math.sin(u * 7 + t + f * 2.4) * h * 0.07 * bell);
-        }
-        ctx.stroke();
-      }
-    };
+    const draw = ms => { if (w && h) { ctx.clearRect(0, 0, w, h); part.draw(ms / 1000, w, h); } };
     const loop = ms => {
       if (!inView || document.hidden) { running = false; return; }
-      draw(ms);
+      // a step that is not showing costs nothing
+      if (!step || step.matches('.on,.out') || !step.closest('.is-pinned')) draw(ms);
       requestAnimationFrame(loop);
     };
     const start = () => {
@@ -354,12 +344,136 @@
     };
     size();
     start();
-    addEventListener('resize', () => { size(); if (reduce) draw(0); });
+    new ResizeObserver(() => { size(); draw(reduce ? 0 : performance.now()); }).observe(cv);
     document.addEventListener('visibilitychange', start);
     new IntersectionObserver(e => { inView = e[e.length - 1].isIntersecting; start(); }).observe(cv);
     return () => { paint(); if (reduce) draw(0); };
-  });
+  };
 
-  // Call this after changing the colors from a script, so the waves follow
-  window.LiquidGlass = { recolor: () => waves.forEach(f => f()) };
+  /* Glowing line waves, from your second light to your brightest color: <canvas data-g-wave> */
+  const wave = ctx => {
+    let n = 44, colors = [];
+    return {
+      paint([brand, hot, second], w) {
+        n = w < 700 ? 28 : 44; // fewer lines on phones, to stay smooth
+        colors = Array.from({ length: n }, (_, i) => {
+          const f = i / (n - 1), c = f < 0.5 ? mix(second, brand, f * 2) : mix(brand, hot, f * 2 - 1);
+          return `rgba(${c},${(0.12 + 0.42 * Math.sin(Math.PI * f)).toFixed(3)})`;
+        });
+      },
+      draw(sec, w, h) {
+        const t = sec * 0.35 + scrollY / innerHeight * 0.6;
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < n; i++) {
+          const f = i / (n - 1);
+          ctx.strokeStyle = colors[i];
+          ctx.beginPath();
+          for (let x = 0; x <= w + 8; x += 8) {
+            const u = x / w, bell = Math.sin(Math.PI * Math.min(u, 1));
+            ctx.lineTo(x, h * 0.62 + (f - 0.5) * h * 0.55 * (0.25 + 0.75 * bell) * Math.cos(u * 3 + t * 0.6) + Math.sin(u * 7 + t + f * 2.4) * h * 0.07 * bell);
+          }
+          ctx.stroke();
+        }
+      }
+    };
+  };
+
+  /* A turning glass globe with small glass balls going around it: <canvas data-g-globe> */
+  const globe = ctx => {
+    let brand, hot, second;
+    const TAU = Math.PI * 2, lean = 0.42, tilt = -0.36;
+    const ball = (x, y, r, glow) => {
+      const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r);
+      g.addColorStop(0, '#fff');
+      g.addColorStop(0.35, `rgba(${hot},.85)`);
+      g.addColorStop(1, `rgba(${mix(brand, second, 0.5)},.55)`);
+      ctx.shadowColor = `rgba(${brand},.9)`;
+      ctx.shadowBlur = glow;
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    };
+    return {
+      paint(c) { [brand, hot, second] = c; },
+      draw(sec, w, h) {
+        const R = Math.min(w * 0.3, h * 0.43), cx = w / 2, cy = h / 2, spin = sec * 0.22;
+        // one point on the globe, leaning toward you
+        const at = (lat, lon, k = R) => {
+          const x = Math.cos(lat) * Math.sin(lon), y = Math.sin(lat), z = Math.cos(lat) * Math.cos(lon);
+          return [cx + x * k, cy - (y * Math.cos(lean) - z * Math.sin(lean)) * k, y * Math.sin(lean) + z * Math.cos(lean)];
+        };
+        const rings = front => {
+          [[1.34, 0.36, 3, 0.5], [1.58, 0.44, 2, -0.34]].forEach(([k, flat, count, speed], ring) => {
+            const spot = a => {
+              const x = Math.cos(a) * R * k, y = Math.sin(a) * R * k * flat, s = ring ? -tilt : tilt;
+              return [cx + x * Math.cos(s) - y * Math.sin(s), cy + x * Math.sin(s) + y * Math.cos(s)];
+            };
+            ctx.strokeStyle = `rgba(${hot},${front ? 0.42 : 0.16})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let i = 0; i <= 48; i++) ctx.lineTo(...spot((front ? 0 : Math.PI) + Math.PI * i / 48));
+            ctx.stroke();
+            for (let i = 0; i < count; i++) {
+              const a = ((sec * speed + i * TAU / count + ring) % TAU + TAU) % TAU;
+              if (a < Math.PI === front) ball(...spot(a), R * (ring ? 0.045 : 0.065) * (1 + 0.25 * Math.sin(a)), 16);
+            }
+          });
+        };
+        rings(false);
+        const body = ctx.createRadialGradient(cx - R * 0.32, cy - R * 0.45, R * 0.05, cx, cy, R);
+        body.addColorStop(0, `rgba(${mix(second, hot, 0.45)},.95)`);
+        body.addColorStop(0.45, `rgba(${mix(second, brand, 0.25)},.86)`);
+        body.addColorStop(0.86, `rgba(${mix(second, [4, 6, 14], 0.62)},.94)`);
+        body.addColorStop(1, `rgba(${mix(second, brand, 0.7)},.95)`);
+        ctx.fillStyle = body;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, TAU);
+        ctx.fill();
+        // lines around and across, bright in front and faint behind
+        const lines = [];
+        for (let i = 0; i < 12; i++) lines.push(k => [-Math.PI / 2 + Math.PI * k, i * TAU / 12 + spin]);
+        for (let i = -2; i <= 2; i++) lines.push(k => [i * 0.5, k * TAU]);
+        lines.forEach(line => [false, true].forEach(front => {
+          ctx.strokeStyle = `rgba(${hot},${front ? 0.5 : 0.12})`;
+          ctx.lineWidth = front ? 1.2 : 0.8;
+          ctx.beginPath();
+          let pen = false;
+          for (let i = 0; i <= 56; i++) {
+            const [x, y, z] = at(...line(i / 56));
+            if (z >= 0 !== front) { pen = false; continue; }
+            if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+            pen = true;
+          }
+          ctx.stroke();
+        }));
+        // the glass: a bright rim, strong at the top left, and a soft window of light
+        const rim = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+        rim.addColorStop(0, 'rgba(255,255,255,.95)');
+        rim.addColorStop(0.45, 'rgba(255,255,255,.1)');
+        rim.addColorStop(1, `rgba(${hot},.75)`);
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, TAU);
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(cx - R * 0.36, cy - R * 0.56);
+        ctx.rotate(-0.55);
+        ctx.scale(1, 0.46);
+        const shine = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.46);
+        shine.addColorStop(0, 'rgba(255,255,255,.62)');
+        shine.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = shine;
+        ctx.fillRect(-R / 2, -R / 2, R, R);
+        ctx.restore();
+        rings(true);
+      }
+    };
+  };
+  const drawn = [...$$('canvas[data-g-wave]').map(cv => live(cv, 1.5, wave)), ...$$('canvas[data-g-globe]').map(cv => live(cv, 2, globe))];
+
+  // Call this after changing the colors from a script, so the waves and the globe follow
+  window.LiquidGlass = { recolor: () => drawn.forEach(f => f()) };
 })();
